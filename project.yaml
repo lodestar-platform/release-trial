@@ -1,4 +1,4 @@
 # The gate profile: lite or standard (trial.md, step h).
-profile: standard
+profile: lite
 # The Helm release name.
 name: release-trial
