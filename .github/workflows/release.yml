@@ -1,0 +1,35 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  images:
+    permissions:
+      actions: read # the CI results of the commit
+      contents: read
+      packages: write # the images, the signatures and the statements
+      id-token: write # keyless signing
+      attestations: write # GitHub's record of each statement
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-build-sign-attest.yml@078ff01614552f96bdcff1a381307eceef5df8e1 # v0.0.0
+    with:
+      arm64: true
+      openapi-file: openapi.json
+
+  chart:
+    needs: [images]
+    permissions:
+      actions: read # the CI results of the commit
+      contents: read
+      packages: write # the chart, its signature and statements
+      id-token: write # keyless signing
+      attestations: write # GitHub's record of each statement
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-chart-release.yml@078ff01614552f96bdcff1a381307eceef5df8e1 # v0.0.0

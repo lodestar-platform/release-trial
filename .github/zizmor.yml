@@ -1,0 +1,4 @@
+# For the trial only: it calls the shared CI at a commit that has no tag yet.
+rules:
+  ref-version-mismatch:
+    ignore: [ci.yml, release.yml]

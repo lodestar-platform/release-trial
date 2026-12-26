@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    permissions:
+      contents: read
+      security-events: write # only the jobs that upload findings to code scanning get it
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-ci.yml@078ff01614552f96bdcff1a381307eceef5df8e1 # v0.0.0
+    with:
+      unit-tools: uv
+      bats-tools: uv
+      openapi-file: openapi.json

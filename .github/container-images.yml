@@ -1,0 +1,28 @@
+# The images of the throwaway project (scripts of the shared CI read this).
+schema_version: 1
+version:
+  baseline: version-file
+  override: git-tag
+  package_name: release-trial
+runners:
+  linux/amd64: ubuntu-24.04
+  linux/arm64: ubuntu-24.04-arm
+images:
+  - id: backend
+    repository: "ghcr.io/${OWNER}/${REPO}/backend"
+    dockerfile: Dockerfile.backend
+    distroless: true
+    platforms: [linux/amd64, linux/arm64]
+    context: .
+    dockerfile_context: .
+    build_args:
+      VERSION: "${VERSION}"
+  - id: worker
+    repository: "ghcr.io/${OWNER}/${REPO}/worker"
+    dockerfile: Dockerfile.worker
+    distroless: true
+    platforms: [linux/amd64, linux/arm64]
+    context: .
+    dockerfile_context: .
+    build_args:
+      VERSION: "${VERSION}"
