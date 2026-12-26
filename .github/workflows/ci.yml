@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: read
       security-events: write # only the jobs that upload findings to code scanning get it
-    uses: lodestar-platform/pipelines/.github/workflows/reusable-ci.yml@v1.0.0
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-ci.yml@89cf6b3c29481fe92edec5097db4c7c0f9cb323a # v1.0.1
     with:
       unit-tools: uv
       bats-tools: uv
