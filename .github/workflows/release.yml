@@ -19,7 +19,7 @@ jobs:
       packages: write # the images, the signatures and the statements
       id-token: write # keyless signing
       attestations: write # GitHub's record of each statement
-    uses: lodestar-platform/pipelines/.github/workflows/reusable-build-sign-attest.yml@310e92e64d981bffd729223c094c21b4abf21b05 # v0.0.0
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-build-sign-attest.yml@f60d492633488c141a5b5448ca828bf6f73973ea # v1.0.0
     with:
       arm64: true
       openapi-file: openapi.json
@@ -32,4 +32,4 @@ jobs:
       packages: write # the chart, its signature and statements
       id-token: write # keyless signing
       attestations: write # GitHub's record of each statement
-    uses: lodestar-platform/pipelines/.github/workflows/reusable-chart-release.yml@310e92e64d981bffd729223c094c21b4abf21b05 # v0.0.0
+    uses: lodestar-platform/pipelines/.github/workflows/reusable-chart-release.yml@f60d492633488c141a5b5448ca828bf6f73973ea # v1.0.0
