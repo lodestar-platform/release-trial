@@ -1,0 +1,6 @@
+- gate: iac-scan
+  context: pull_request
+  mode: "required"
+  reason: a chart library that is not the signed one must stop the merge
+  owner: lodestar-platform
+  expires: 2027-03-20
