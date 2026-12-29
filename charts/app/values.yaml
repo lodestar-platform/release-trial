@@ -2,3 +2,5 @@
 image:
   repository: ghcr.io/lodestar-platform/release-trial/backend
   digest: ""
+# Empty: the namespace of the release.
+namespace: ""
