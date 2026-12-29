@@ -1,4 +1,3 @@
 # For renders in CI only: the chart asks for a digest, and this one belongs to no image.
 image:
   digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
-namespace: release-trial
