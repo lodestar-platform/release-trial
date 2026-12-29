@@ -1,0 +1,31 @@
+{{- define "app-lib.servicemonitor" -}}
+{{/*
+   ServiceMonitor: Prometheus Operator scrape discovery for the backend metrics port
+   (monitoring.flavour prometheus-operator). Pluggable (off by default); requires the Prometheus
+   Operator CRDs. The selector matches the backend Service by its stable identity labels.
+*/}}
+{{- if and .Values.monitoring.serviceMonitor (eq .Values.monitoring.flavour "prometheus-operator") }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "app-lib.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+{{- include "app-lib.labels" . | nindent 4 }}
+    release: {{ .Values.monitoring.prometheusRelease }}
+spec:
+  selector:
+    matchLabels:
+{{- include "app-lib.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: backend
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_name]
+          targetLabel: pod
+        - sourceLabels: [__meta_kubernetes_namespace]
+          targetLabel: namespace
+{{- end }}
+{{- end -}}

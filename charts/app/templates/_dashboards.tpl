@@ -1,0 +1,56 @@
+{{- define "app-lib.dashboards" -}}
+{{/*
+   Grafana dashboards (monitoring.dashboards; wiki/operations-runbook.md#grafana-dashboards): every
+   file in dashboards/ of the library and of the project's chart in one ConfigMap, labelled for Grafana's dashboard
+   sidecar. A project's file replaces the library's of the same name. Off by default.
+   Each key is <name>-<file> (app-lib.name: the release, else nameOverride), never the chart's own name: the
+   sidecar writes every key into one folder, where bare file names of two services would overwrite each
+   other. Two releases of the same name share the keys and still collide
+   (the runbook's Grafana dashboards section). `@exclude_handlers@` becomes
+   monitoring.slo.excludeHandlers, JSON-escaped (inside a PromQL raw string, so PromQL reads it as
+   written); not `tpl`, which would read the `{{pod}}` legends. A ConfigMap holds at most 1 MiB: the
+   render fails before the dashboards, as rendered, outgrow it.
+*/}}
+{{- $d := .Values.monitoring.dashboards }}
+{{- if $d.enabled }}
+{{- $regex := .Values.monitoring.slo.excludeHandlers | toJson | trimPrefix "\"" | trimSuffix "\"" }}
+{{- $data := dict }}
+{{- $size := 0 }}
+{{- $name := include "app-lib.name" . }}
+{{- $texts := dict }}
+{{- range $path, $_ := .Files.Glob "dashboards/*.json" }}
+{{- $_ := set $texts (base $path) (include "app-lib.file" (dict "root" $ "path" $path)) }}
+{{- end }}
+{{- if not $texts }}{{ fail "app-lib: no file dashboards/*.json in the library" }}{{ end }}
+{{- range $path, $_ := .Files.Glob "dashboards/*.json" }}
+{{- $_ := set $texts (base $path) ($.Files.Get $path) }}
+{{- end }}
+{{- range $file, $raw := $texts }}
+{{- $text := $raw | replace "@exclude_handlers@" $regex | replace "@name@" $name | replace "@uid@" ($name | trunc 35 | trimSuffix "-") }}
+{{- $_ := set $data (printf "%s-%s" $name $file) $text }}
+{{- $size = add $size (len $text) }}
+{{- end }}
+{{- if gt $size 1000000 }}
+{{- fail (printf "%s: the dashboards are %d bytes; a ConfigMap holds at most 1 MiB (split them, or trim)" (include "app-lib.fullname" .) $size) }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "app-lib.fullname" . }}-dashboards
+  namespace: {{ $d.namespace | default .Release.Namespace }}
+  labels:
+{{- include "app-lib.labels" . | nindent 4 }}
+    {{ $d.label }}: {{ $d.labelValue | quote }}
+{{- if or $d.folder (not $d.namespace) }}
+  annotations:
+{{- if not $d.namespace }}
+    checkov.io/skip1: CKV_K8S_21=The namespace comes from the release (helm --namespace), not from the file
+{{- end }}
+{{- with $d.folder }}
+    grafana_folder: {{ . | quote }}
+{{- end }}
+{{- end }}
+data:
+{{- toYaml $data | nindent 2 }}
+{{- end }}
+{{- end -}}
