@@ -1,3 +1,7 @@
 # DAST asks this path of the image `backend`.
 dast:
   health_path: /healthz
+exceptions:
+  kubescape:
+    - id: C-0270
+      reason: no CPU limit by design, a limit only throttles
