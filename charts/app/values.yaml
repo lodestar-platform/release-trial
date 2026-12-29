@@ -1,6 +1,27 @@
-# The release signs images by digest: set it to install.
-image:
-  repository: ghcr.io/lodestar-platform/release-trial/backend
-  digest: ""
-# Where the objects go. Empty: the namespace of the release.
-namespace: release-trial
+environment: dev
+frontend:
+  kind: none
+images:
+  backend:
+    repository: ghcr.io/lodestar-platform/release-trial/backend
+    tag: "0.1.0" # a real deploy sets the digest
+edge:
+  hosts:
+    root: release-trial.example.com
+resources:
+  backend: {requests: {cpu: 200m, memory: 512Mi}}
+  migration: {requests: {cpu: 100m, memory: 256Mi}}
+  postgresql: {requests: {cpu: 250m, memory: 512Mi}}
+  pgBackup: {requests: {cpu: 100m, memory: 256Mi}}
+config:
+  DB_NAME: release_trial
+secrets:
+  dbUser: release_trial
+  externalSecret:
+    enabled: true
+    secretStoreRef: {name: my-secret-store} # your SecretStore: the passwords come from it
+    remoteKeyTemplate: "release-trial-{key}" # how a secret is called in the store
+postgresql:
+  image: {repository: postgres, tag: 16-alpine, digest: "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"}
+  clientImage: {repository: postgres, tag: 16-alpine, digest: "sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"}
+  auth: {user: release_trial, database: release_trial}

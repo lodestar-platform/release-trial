@@ -4,3 +4,5 @@ description: A throwaway chart for the trial of the shared release. Not to be us
 type: application
 version: 0.0.0
 appVersion: "0.0.0"
+dependencies:
+  - {name: app-lib, version: 1.0.0, repository: "oci://ghcr.io/lodestar-platform/charts"}
