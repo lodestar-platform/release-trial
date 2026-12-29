@@ -2,3 +2,6 @@
 profile: lite
 # The Helm release name.
 name: release-trial
+chart:
+  libraries:
+    - {name: app-lib, repository: "oci://ghcr.io/lodestar-platform/charts", source: lodestar-platform/charts}
