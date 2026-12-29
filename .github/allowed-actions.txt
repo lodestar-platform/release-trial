@@ -20,6 +20,7 @@ github/codeql-action/upload-sarif@*
 github/codeql-action@*
 lodestar-platform/pipelines/.github/actions/build-release-image@*
 lodestar-platform/pipelines/.github/actions/check-api-compatibility@*
+lodestar-platform/pipelines/.github/actions/check-chart-libraries@*
 lodestar-platform/pipelines/.github/actions/check-chart@*
 lodestar-platform/pipelines/.github/actions/check-codeql@*
 lodestar-platform/pipelines/.github/actions/check-dast@*
@@ -37,11 +38,13 @@ lodestar-platform/pipelines/.github/actions/check-settings@*
 lodestar-platform/pipelines/.github/actions/check-shell@*
 lodestar-platform/pipelines/.github/actions/check-workflow-hardening@*
 lodestar-platform/pipelines/.github/actions/clear-codeql-settings@*
+lodestar-platform/pipelines/.github/actions/collect-lighthouse-runs@*
 lodestar-platform/pipelines/.github/actions/create-image-index@*
 lodestar-platform/pipelines/.github/actions/create-kind-cluster@*
 lodestar-platform/pipelines/.github/actions/download-chromium@*
 lodestar-platform/pipelines/.github/actions/end-kind-cluster@*
 lodestar-platform/pipelines/.github/actions/install-playwright-deps@*
+lodestar-platform/pipelines/.github/actions/label-pull-request@*
 lodestar-platform/pipelines/.github/actions/lint-dockerfiles@*
 lodestar-platform/pipelines/.github/actions/lint-migrations@*
 lodestar-platform/pipelines/.github/actions/list-release-images@*
@@ -88,6 +91,7 @@ lodestar-platform/pipelines/.github/workflows/reusable-docs-site.yml@*
 lodestar-platform/pipelines/.github/workflows/reusable-frontend-astro.yml@*
 lodestar-platform/pipelines/.github/workflows/reusable-frontend.yml@*
 lodestar-platform/pipelines/.github/workflows/reusable-kind.yml@*
+lodestar-platform/pipelines/.github/workflows/reusable-labels.yml@*
 lodestar-platform/pipelines/.github/workflows/reusable-live-suite.yml@*
 lodestar-platform/pipelines/.github/workflows/reusable-override-report.yml@*
 lodestar-platform/pipelines/.github/workflows/reusable-pr-title.yml@*
