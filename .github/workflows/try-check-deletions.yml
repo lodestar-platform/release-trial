@@ -1,0 +1,46 @@
+name: Try check-deletions
+on:
+  pull_request:
+permissions: {}
+jobs:
+  guard:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: same, new: "ns a b c d e", reason: "", want: "fine success 0" }
+          - { name: namespace gone, new: "a b c d e", reason: "", want: "approval-missing failure 1" }
+          - { name: approved, new: "a b c d e", reason: "the namespace goes on purpose", want: "approved success 1" }
+          - { name: empty, new: "", reason: "everything goes on purpose", want: "refused failure 6" }
+    steps:
+      - name: Two sets
+        env:
+          NEW: ${{ matrix.new }}
+        run: |
+          write() {
+            mkdir -p "$1"
+            for n in $2; do
+              kind=ConfigMap; [[ "$n" != ns ]] || kind=Namespace
+              printf 'apiVersion: v1\nkind: %s\nmetadata: {name: %s}\n' "$kind" "$n" >"$1/$n.yaml"
+            done
+          }
+          write old "ns a b c d e"
+          write new "$NEW"
+      - id: guard
+        continue-on-error: true
+        uses: lodestar-platform/pipelines/.github/actions/check-deletions@89e4aada8dfc9a83972f96474d9a716a2472d45a # v1.6.0
+        with:
+          old: old
+          new: new
+          allow-deletions: ${{ matrix.reason }}
+      - name: As expected
+        env:
+          GOT: ${{ steps.guard.outputs.verdict }} ${{ steps.guard.outcome }} ${{ steps.guard.outputs.removed }}
+          WANT: ${{ matrix.want }}
+          TEXT: ${{ steps.guard.outputs.text }}
+        run: |
+          printf '%s\n' "$TEXT" "got: $GOT"
+          [[ "$GOT" == "$WANT" ]]
